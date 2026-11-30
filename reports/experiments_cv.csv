@@ -1,0 +1,19 @@
+experiment,cv_pr_auc,folds,trees,note
+baseline (29 features),0.5242,"[0.5104, 0.4911, 0.5711]",170,
++ A neighbors,0.5243,"[0.511, 0.492, 0.57]",203,(+0.0001)
++ B station extra,0.5262,"[0.5109, 0.4953, 0.5724]",157,(+0.0020)
++ C rain timing,0.5228,"[0.5087, 0.4897, 0.5699]",175,(-0.0014)
++ D station id,0.5219,"[0.509, 0.4858, 0.5708]",147,(-0.0023)
+combined ['B station extra'],0.5262,"[0.5109, 0.4953, 0.5724]",157,
+"  recency weight, half-life 5y",0.5246,"[0.5119, 0.491, 0.5708]",113,
+"  recency weight, half-life 10y",0.5252,"[0.5127, 0.4919, 0.5709]",118,
+  tune #1,0.5272,"[0.5122, 0.4943, 0.5751]",157,"{'learning_rate': 0.05, 'num_leaves': 127, 'min_child_samples': 100, 'colsample_bytree': 0.5, 'subsample': 0.7, 'reg_lambda': 0.0, 'min_split_gain': 0.0}"
+  tune #2,0.5267,"[0.5149, 0.4938, 0.5714]",681,"{'learning_rate': 0.02, 'num_leaves': 31, 'min_child_samples': 600, 'colsample_bytree': 0.7, 'subsample': 0.9, 'reg_lambda': 5.0, 'min_split_gain': 0.01}"
+  tune #3,0.5263,"[0.5133, 0.4951, 0.5706]",197,"{'learning_rate': 0.05, 'num_leaves': 127, 'min_child_samples': 300, 'colsample_bytree': 0.7, 'subsample': 0.9, 'reg_lambda': 20.0, 'min_split_gain': 0.0}"
+  tune #4,0.5268,"[0.5112, 0.495, 0.5742]",191,"{'learning_rate': 0.05, 'num_leaves': 127, 'min_child_samples': 20, 'colsample_bytree': 0.7, 'subsample': 0.9, 'reg_lambda': 5.0, 'min_split_gain': 0.0}"
+  tune #5,0.5289,"[0.5163, 0.4968, 0.5737]",243,"{'learning_rate': 0.05, 'num_leaves': 127, 'min_child_samples': 600, 'colsample_bytree': 0.5, 'subsample': 0.7, 'reg_lambda': 20.0, 'min_split_gain': 0.0}"
+  tune #6,0.528,"[0.5171, 0.4943, 0.5725]",669,"{'learning_rate': 0.03, 'num_leaves': 31, 'min_child_samples': 50, 'colsample_bytree': 0.7, 'subsample': 0.7, 'reg_lambda': 1.0, 'min_split_gain': 0.0}"
+  tune #7,0.5258,"[0.5134, 0.492, 0.5722]",809,"{'learning_rate': 0.02, 'num_leaves': 31, 'min_child_samples': 20, 'colsample_bytree': 0.9, 'subsample': 0.9, 'reg_lambda': 5.0, 'min_split_gain': 0.0}"
+  tune #8,0.5265,"[0.514, 0.4954, 0.5702]",318,"{'learning_rate': 0.03, 'num_leaves': 255, 'min_child_samples': 50, 'colsample_bytree': 0.7, 'subsample': 0.9, 'reg_lambda': 20.0, 'min_split_gain': 0.1}"
+  tune #9,0.5273,"[0.5134, 0.496, 0.5724]",319,"{'learning_rate': 0.03, 'num_leaves': 127, 'min_child_samples': 600, 'colsample_bytree': 0.7, 'subsample': 0.9, 'reg_lambda': 5.0, 'min_split_gain': 0.1}"
+  tune #10,0.5246,"[0.5124, 0.4915, 0.5698]",279,"{'learning_rate': 0.03, 'num_leaves': 255, 'min_child_samples': 20, 'colsample_bytree': 0.7, 'subsample': 0.9, 'reg_lambda': 20.0, 'min_split_gain': 0.01}"
