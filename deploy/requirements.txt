@@ -1,0 +1,12 @@
+# Serving-only dependencies. Versions are pinned to match the environment that
+# trained models/model.joblib (scikit-learn / LightGBM pickles are version-sensitive).
+pandas==2.3.0
+numpy==2.3.1
+pyarrow==21.0.0
+scikit-learn==1.7.0
+lightgbm==4.6.0
+joblib==1.5.1
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.12.0
+requests==2.32.4

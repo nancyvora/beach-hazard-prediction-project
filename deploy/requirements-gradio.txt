@@ -1,0 +1,9 @@
+# For a Gradio-SDK Space: Gradio already installs fastapi, uvicorn, pydantic.
+# Model-critical packages are pinned to the versions that trained models/model.joblib.
+pandas==2.3.0
+numpy==2.3.1
+scikit-learn==1.7.0
+lightgbm==4.6.0
+joblib==1.5.1
+pyarrow>=15
+requests>=2.31
