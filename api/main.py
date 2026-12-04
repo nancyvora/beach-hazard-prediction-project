@@ -152,12 +152,12 @@ def run_prediction(p: Predictor, station_id: int, date: Date | None) -> dict:
     return call(p.predict, station_id, date)
 
 
-def call(fn, *args) -> dict:
+def call(fn, *args):
     """Run a predictor method, mapping its errors to HTTP status codes."""
     try:
         return fn(*args)
-    except StationNotFound:
-        station_id = args[0] if args else "?"
+    except StationNotFound as e:
+        station_id = e.args[0]
         raise HTTPException(404, f"Station {station_id} not found")
     except ValueError as e:
         raise HTTPException(422, str(e))
@@ -253,5 +253,5 @@ def predict_beach(
     stations = p.search(beach, active_only=True, limit=limit)
     if not stations:
         raise HTTPException(404, f"No active stations match '{beach}'")
-    preds = [run_prediction(p, s["station_id"], date) for s in stations]
+    preds = call(p.predict_many, [s["station_id"] for s in stations], date)
     return sorted(preds, key=lambda r: r["probability"], reverse=True)

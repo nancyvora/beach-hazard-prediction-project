@@ -262,12 +262,17 @@ class Predictor:
 
     def explain(self, X: pd.DataFrame, top: int = 5) -> list[dict]:
         """Per-feature contributions (SHAP values from LightGBM, in log-odds)."""
-        contrib = self.model.predict(X, pred_contrib=True)[0][:-1]
+        contrib = self.model.predict(X, pred_contrib=True)[0]
+        return self._explain_row(X.iloc[0], contrib, top)
+
+    @staticmethod
+    def _explain_row(features: pd.Series, contrib: np.ndarray, top: int = 5) -> list[dict]:
+        contrib = contrib[:-1]  # Last column is the base value.
         order = np.argsort(-np.abs(contrib))[:top]
         out = []
         for i in order:
             name = FEATURE_COLS[i]
-            v = X.iloc[0][name]
+            v = features[name]
             out.append({
                 "feature": name,
                 "description": FEATURE_LABELS.get(name, name),
@@ -281,7 +286,29 @@ class Predictor:
         date = self._check_date(date)
         X, meta = self.features(station_id, date)
         p = float(self.model.predict_proba(X)[0, 1])
-        f = X.iloc[0]
+        return self._prediction(station_id, date, X.iloc[0], p, meta["rain_source"], self.explain(X))
+
+    def predict_many(self, station_ids: list[int], date=None) -> list[dict]:
+        """Score and explain a beach's matched stations in one feature batch."""
+        date = self._check_date(date)
+        if not station_ids:
+            return []
+        for sid in station_ids:
+            if sid not in self.static.index:
+                raise StationNotFound(sid)
+        X, rain_source = self._features_batch(station_ids, date)
+        probabilities = self.model.predict_proba(X)[:, 1]
+        contributions = self.model.predict(X, pred_contrib=True)
+        predictions = []
+        for sid, (_, features), probability, contrib in zip(
+            station_ids, X.iterrows(), probabilities, contributions, strict=True
+        ):
+            factors = self._explain_row(features, contrib)
+            predictions.append(self._prediction(sid, date, features, float(probability), rain_source, factors))
+        return predictions
+
+    def _prediction(self, station_id: int, date: pd.Timestamp, f: pd.Series, p: float,
+                    rain_source: str, factors: list[dict]) -> dict:
 
         warnings = []
         station = self.station(station_id)
@@ -291,8 +318,9 @@ class Predictor:
                             "(likely discontinued); its history is old, so treat this prediction with caution.")
         elif pd.isna(dslr):
             warnings.append("No earlier lab results for this station; prediction relies on rain, season and location.")
-        if self.rain_warning(meta["rain_source"]):
-            warnings.append(self.rain_warning(meta["rain_source"]))
+        rain_warning = self.rain_warning(rain_source)
+        if rain_warning:
+            warnings.append(rain_warning)
         if dslr > STALE_HISTORY_DAYS and station["active"]:
             warnings.append(f"Latest known lab result is {int(dslr)} days old (dataset ends "
                             f"{self.data_end.date()}); station history may be out of date.")
@@ -314,9 +342,9 @@ class Predictor:
                 "rain_yesterday_mm": _num(f["rain_1d"]),
                 "rain_prev_3_days_mm": _num(f["rain_3d"]),
                 "days_since_rain": None if pd.isna(f["days_since_rain"]) else int(f["days_since_rain"]),
-                "rain_source": meta["rain_source"],
+                "rain_source": rain_source,
             },
-            "top_factors": self.explain(X),
+            "top_factors": factors,
             "warnings": warnings,
         }
 

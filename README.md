@@ -14,8 +14,9 @@ Predictions are served by a FastAPI service with an interactive map.
 
 ## Results at a glance
 
-Test years **2024 – Mar 2026** (never used for training or tuning), 53,910 station-days,
-13.4% of which exceeded a standard.
+Held-out evaluation on **2024 – Mar 2026** covered 53,910 station-days, of which
+13.4% exceeded a standard. After this evaluation, the serving artifact is refit
+on all available years. The table describes the held-out evaluation model.
 
 | Model | PR-AUC | ROC-AUC | Precision | Recall | F1 | Accuracy |
 |---|---:|---:|---:|---:|---:|---:|
@@ -23,7 +24,7 @@ Test years **2024 – Mar 2026** (never used for training or tuning), 53,910 sta
 | Baseline: repeat last known result | – | – | 46.2% | 43.2% | 0.45 | 85.7% |
 | Baseline: station's historical rate | 0.416 | 0.804 | – | – | – | – |
 | Logistic regression | 0.597 | 0.877 | 53.8% | 59.8% | 0.57 | 87.8% |
-| **LightGBM (deployed)** | **0.635** | **0.882** | **56.7%** | **60.2%** | **0.58** | **88.5%** |
+| **LightGBM** | **0.635** | **0.882** | **56.7%** | **60.2%** | **0.58** | **88.5%** |
 
 - The decision threshold (0.285) maximizes F1 on the 2022–23 validation years.
 - **At the baseline's precision, LightGBM catches 72% of exceedances vs. 43%**:
@@ -175,23 +176,45 @@ recent rain is missing.
 
 ## Setup and reproducing
 
+Use Python **3.13.12** (the version in [`.python-version`](.python-version)).
+LightGBM requires OpenMP. On macOS, install `libomp` (`brew install libomp`).
+On Linux, install the distribution's OpenMP runtime (`libgomp1` on Ubuntu if needed).
+
 ```bash
-python -m venv .venv
-.venv\Scripts\activate            # Windows (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 
 python -m src.ingest      # download 1.75 GB CSV (resumable) + clean  -> results.parquet
 python -m src.labels      # station-day table + exceedance label     -> station_day.parquet
 python -m src.weather     # rain per grid cell (~10 min, rate limited) -> rainfall.parquet
 python -m src.features    # 33 leakage-safe features                 -> features.parquet
 python -m src.train       # train, evaluate, save model + figures    -> models/, reports/
-python -m pytest          # 16 tests (leakage, serving = training features, API)
+python -m uvicorn api.main:app --port 8000
 ```
 
 Optional: `python -m src.experiments` (round 1) and `python -m src.experiments round2`
 (cross-validation + tuning, ~20 min).
 
-If the `uvicorn`/`pytest` commands aren't found, use `python -m uvicorn …` / `python -m pytest`.
+### Tests and scaling checks
+
+The GitHub Actions workflow runs lint, tests, pipeline smoke, and a tracked-file
+guard on pushes and pull requests. Tests and smoke use temporary fixtures and a
+small model trained during the run. Live weather failure paths use mocks.
+
+```bash
+python -m pip install -r requirements-ci.txt -r requirements-lint.txt
+python -m pip check
+ruff check .
+ruff format --check scripts tests
+python -m pytest -q --cov=src --cov=api
+python -m scripts.smoke_pipeline
+python scripts/check_repo_files.py
+```
+
+Run the offline scaling benchmark with `python -m scripts.benchmark_pipeline run`.
+The [M3 verification table](reports/m3_acceptance.md), [test log](reports/m3_tests.txt),
+and [raw benchmark measurements](reports/m3_benchmarks.json) are in `reports/`.
 
 ## Project layout
 

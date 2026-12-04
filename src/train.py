@@ -273,14 +273,16 @@ def plot_pr(y, preds, metrics, thr, p_gb) -> None:
         ax.text(0.99, y[s].mean() + 0.015, "random guess", ha="right", fontsize=8, color=INK_2)
         ax.set_title({"valid": "Validation (2022–23)", "test": "Test (2024–26)"}[s])
         ax.set_xlabel("Recall (share of exceedances caught)")
-        ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
         ax.xaxis.set_major_formatter(mtick.PercentFormatter(1.0))
         ax.yaxis.set_major_formatter(mtick.PercentFormatter(1.0))
     axes[0].set_ylabel("Precision (share of alerts that are real)")
     axes[1].legend(loc="upper right", fontsize=8.5)
     fig.suptitle("Precision–recall: model vs. baselines", x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
-    fig.savefig(config.FIGURES / "11_pr_curves.png"); plt.close(fig)
+    fig.savefig(config.FIGURES / "11_pr_curves.png")
+    plt.close(fig)
 
 
 def plot_calibration(y, p) -> None:
@@ -289,10 +291,13 @@ def plot_calibration(y, p) -> None:
     ax.plot([0, 1], [0, 1], color=INK_2, lw=0.8, ls="--")
     ax.text(0.62, 0.55, "perfect calibration", rotation=45, fontsize=8, color=INK_2)
     ax.plot(mean_pred, frac, "o-", color=BLUE, lw=2, ms=6)
-    ax.set_xlabel("Predicted probability"); ax.set_ylabel("Observed exceedance rate")
+    ax.set_xlabel("Predicted probability")
+    ax.set_ylabel("Observed exceedance rate")
     ax.set_title("Calibration on test (2024–26)")
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-    fig.savefig(config.FIGURES / "12_calibration.png"); plt.close(fig)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    fig.savefig(config.FIGURES / "12_calibration.png")
+    plt.close(fig)
 
 
 def plot_importance(model) -> pd.Series:
@@ -306,7 +311,8 @@ def plot_importance(model) -> pd.Series:
     ax.set_title("LightGBM feature importance (share of total gain)")
     ax.xaxis.set_major_formatter(mtick.PercentFormatter(1.0, decimals=0))
     ax.grid(axis="y", visible=False)
-    fig.savefig(config.FIGURES / "13_feature_importance.png"); plt.close(fig)
+    fig.savefig(config.FIGURES / "13_feature_importance.png")
+    plt.close(fig)
     return share.sort_values(ascending=False)
 
 
