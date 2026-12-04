@@ -213,7 +213,8 @@ python scripts/check_repo_files.py
 ```
 
 Run the offline scaling benchmark with `python -m scripts.benchmark_pipeline run`.
-The [M3 verification table](reports/m3_acceptance.md), [test log](reports/m3_tests.txt),
+The [two-page M3 report](reports/DSC200_M3_Final_Report.pdf),
+[verification table](reports/m3_acceptance.md), [test log](reports/m3_tests.txt),
 and [raw benchmark measurements](reports/m3_benchmarks.json) are in `reports/`.
 
 ## Project layout
