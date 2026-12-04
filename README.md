@@ -1,5 +1,7 @@
 # California Beach Hazard Prediction
 
+[![CI](https://github.com/nancyvora/beach-hazard-prediction-project/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nancyvora/beach-hazard-prediction-project/actions/workflows/ci.yml)
+
 Beach water-quality lab tests take **24–48 hours**. By the time a beach is posted for high
 bacteria, people may already have been swimming in contaminated water, and the result
 describes yesterday's water, not today's.

@@ -119,6 +119,9 @@ def clean_chunk(df: pd.DataFrame, counts: dict) -> pd.DataFrame:
     """Apply filters to one chunk, tallying rows dropped at each step."""
 
     def step(name: str, mask: pd.Series) -> pd.DataFrame:
+        # NA (e.g. a non-numeric result read as pandas "string") means "drop" and
+        # must be counted too, otherwise rows in - rows dropped != rows out
+        mask = mask.fillna(False).astype(bool)
         counts[name] = counts.get(name, 0) + int((~mask).sum())
         return df[mask]
 
