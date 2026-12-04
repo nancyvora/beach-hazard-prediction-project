@@ -47,6 +47,28 @@ def test_cleaning_types_bounds_and_drop_counts():
     )
 
 
+def test_cleaning_counts_non_numeric_results_with_string_dtype():
+    """build_results_table reads Result as pandas "string"; a non-numeric value then
+    becomes <NA>, and it must still be counted as dropped so the report reconciles."""
+    raw = pd.DataFrame(
+        {
+            "SampleDate": ["2024-02-29"] * 4,
+            "Qualifier": pd.array(["="] * 4, dtype="string"),
+            "Result": pd.array(["35", "abc", "-3", None], dtype="string"),
+            "Unit": "MPN/100ml",
+            "SampleType": "Results",
+        }
+    )
+    counts = {}
+    clean = clean_chunk(raw, counts)
+
+    assert clean["result"].tolist() == [35]
+    assert counts["missing_or_negative_result"] == 3
+    assert counts["raw"] - sum(n for name, n in counts.items() if name != "raw") == len(
+        clean
+    )
+
+
 def test_cleaning_repeatability_and_exact_duplicates(tmp_path, capsys):
     with fixture_paths(tmp_path):
         write_inputs(240, station_count=3, cell_count=2, beach_size=1)
